@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>수능 탐구 과목 성격 테스트 v2</title>
+    <style>
+        :root { --primary: #2563eb; --secondary: #eff6ff; --text: #1e293b; }
+        body { font-family: 'Pretendard', sans-serif; background-color: #f8fafc; color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: white; width: 90%; max-width: 500px; padding: 40px; border-radius: 24px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); text-align: center; }
+        .progress-bar { width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; margin-bottom: 30px; overflow: hidden; }
+        #progress { width: 0%; height: 100%; background: var(--primary); transition: 0.3s; }
+        .question { font-size: 18px; font-weight: 600; margin-bottom: 30px; line-height: 1.6; min-height: 60px; word-break: keep-all; }
+        .options { display: grid; gap: 12px; }
+        button { padding: 16px; border: 1px solid #e2e8f0; background: white; border-radius: 12px; cursor: pointer; font-size: 16px; font-weight: 600; transition: 0.2s; }
+        button:hover { background: var(--secondary); border-color: var(--primary); color: var(--primary); }
+        .start-btn { background: var(--primary); color: white; border: none; width: 100%; }
+        #result-screen { display: none; }
+        .badge { display: inline-block; padding: 8px 16px; background: var(--secondary); color: var(--primary); border-radius: 50px; font-weight: bold; margin: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="start-screen">
+        <h1>⚾️ 탐구 과목 성향 테스트</h1>
+        <p style="color: #64748b; margin-bottom: 30px;">성격과 학습 스타일 질문 10가지로<br>딱 맞는 탐구 조합을 제안합니다.</p>
+        <button class="start-btn" onclick="start()">시작하기</button>
+    </div>
+
+    <div id="test-screen" style="display: none;">
+        <div class="progress-bar"><div id="progress"></div></div>
+        <div id="q-text" class="question"></div>
+        <div class="options">
+            <button onclick="handle(3)">매우 그렇다</button>
+            <button onclick="handle(1)">보통이다</button>
+            <button onclick="handle(0)">전혀 아니다</button>
+        </div>
+    </div>
+
+    <div id="result-screen">
+        <h2 style="color: var(--primary)">추천 조합</h2>
+        <div id="res-subjects"></div>
+        <p id="res-desc" style="line-height: 1.7; margin: 20px 0; color: #475569;"></p>
+        <button onclick="location.reload()" style="width: 100%; color: #64748b;">다시 하기</button>
+    </div>
+</div>
+
+<script>
+    // 질문 10개 설계 (과탐/사탐/성격 밸런스)
+    const questions = [
+        { q: "1. 자연 현상이 일어나는 과학적 원리를 파고드는 것이 재밌다.", type: "sci" },
+        { q: "2. 사회의 구조나 인간의 윤리적 가치에 대해 고민하는 것이 좋다.", type: "soc" },
+        { q: "3. 수학 문제를 풀 때 답이 딱 떨어지는 쾌감이 중요하다.", type: "sci" },
+        { q: "4. 긴 글을 읽고 그 속에 담긴 미묘한 뉘앙스를 파악하는 데 자신 있다.", type: "soc" },
+        { q: "5. 도표나 통계 자료를 보고 정보를 뽑아내는 것이 편하다.", type: "data" },
+        { q: "6. 암기량이 많더라도 체계적으로 정리해서 외우는 것을 잘한다.", type: "memo" },
+        { q: "7. 실수를 줄이기 위해 아주 작은 디테일까지 챙기는 완벽주의 성향이 있다.", type: "detail" },
+        { q: "8. 시간 압박이 있는 상황에서도 당황하지 않고 문제를 푸는 편이다.", type: "limit" },
+        { q: "9. 새로운 지식을 배울 때 '왜?'라는 의문이 풀려야 직성이 풀린다.", type: "logic" },
+        { q: "10. 일상생활과 관련된 실용적인 상식을 배우는 것이 즐겁다.", type: "common" }
+    ];
+
+    let idx = 0;
+    let s = { sci: 0, soc: 0, data: 0, memo: 0, detail: 0, limit: 0, logic: 0, common: 0 };
+
+    function start() {
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('test-screen').style.display = 'block';
+        show();
+    }
+
+    function show() {
+        document.getElementById('q-text').innerText = questions[idx].q;
+        document.getElementById('progress').style.width = (idx / questions.length) * 100 + "%";
+    }
+
+    function handle(val) {
+        s[questions[idx].type] += val;
+        idx++;
+        if (idx < questions.length) show();
+        else result();
+    }
+
+    function result() {
+        document.getElementById('test-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+
+        let sub = "";
+        let desc = "";
+
+        // 개선된 로직: 과학 점수가 사회 점수보다 높거나 비슷한 수준에서 수학/논리 점수가 높으면 과탐
+        if (s.sci + s.logic > s.soc + s.common) {
+            // 과탐 추천
+            if (s.sci >= 4 && s.logic >= 3) {
+                sub = '<span class="badge">물리학 I</span> <span class="badge">지구과학 I</span>';
+                desc = "원리와 논리를 중시하는 정통 이공계 성향이시군요! '물지' 조합으로 고득점을 노려보세요.";
+            } else {
+                sub = '<span class="badge">생명과학 I</span> <span class="badge">지구과학 I</span>';
+                desc = "안정적인 선택을 선호하면서도 과학적 탐구심이 있는 당신에겐 '생지'가 베스트입니다.";
+            }
+        } else {
+            // 사탐 추천
+            if (s.data >= 3 && s.limit >= 2) {
+                sub = '<span class="badge">사회·문화</span> <span class="badge">경제</span>';
+                desc = "데이터 분석과 시간 관리에 강점이 있네요. 사문/경제 조합에서 실력을 발휘해 보세요!";
+            } else if (s.logic >= 3) {
+                sub = '<span class="badge">생활과 윤리</span> <span class="badge">윤리와 사상</span>';
+                desc = "논리적 텍스트 분석에 최적화된 성격입니다. '쌍윤' 조합으로 인문학적 깊이를 더해보세요.";
+            } else {
+                sub = '<span class="badge">한국지리</span> <span class="badge">세계지리</span>';
+                desc = "꼼꼼한 암기와 실용적 지식을 선호하시는군요. 지리 과목간의 시너지를 추천합니다.";
+            }
+        }
+
+        document.getElementById('res-subjects').innerHTML = sub;
+        document.getElementById('res-desc').innerText = desc;
+    }
+</script>
+
+</body>
+</html>
